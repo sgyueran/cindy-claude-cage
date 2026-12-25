@@ -1,0 +1,12 @@
+{
+  "name": "cindy-claude-cage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cindy ACP harness plugin bridging Claude Code inside the local Windows Claude Cage Debian VM.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

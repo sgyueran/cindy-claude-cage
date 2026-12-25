@@ -1,0 +1,8 @@
+node_modules/
+*.cindy
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+tmp/

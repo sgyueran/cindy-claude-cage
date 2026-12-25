@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 3,
+  "id": "claude-cage-acp",
+  "name": "Claude · Cage",
+  "description": "Run Claude Code inside your local Windows Claude Cage Linux VM as a Cindy engine with fail-closed safety checks.",
+  "readme": {
+    "en": "intro/en.md",
+    "zh-CN": "intro/zh-CN.md"
+  },
+  "locales": {
+    "en": "locales/en.json",
+    "zh-CN": "locales/zh-CN.json"
+  },
+  "version": "1.0.0",
+  "minCindyVersion": "0.1.204",
+  "entry": "main.js",
+  "launch": "resident",
+  "settingsHtml": "settings.html",
+  "node": {
+    "entry": "worker.js",
+    "protocol": "json-rpc-stdio",
+    "lifecycle": "on-demand",
+    "idleTimeoutSeconds": 60,
+    "entries": [
+      "cage-acp.js"
+    ]
+  },
+  "harnesses": [
+    {
+      "id": "claude-cage",
+      "name": "Claude · Cage",
+      "description": "Runs Claude Code inside the local Claude Cage Debian VM with fail-closed safety checks.",
+      "protocol": "acp",
+      "entry": "cage-acp.js",
+      "locales": {
+        "zh-CN": {
+          "name": "Claude · Cage",
+          "description": "在本地 Claude Cage Debian 虚拟机内运行 Claude Code，提供默认拒绝安全门禁与共享目录隔离。"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "name": "Claude · Cage",
+  "description": "将本机 Windows Claude Cage Debian 虚拟机中的 Claude Code 接入为 Cindy 执行引擎，内置默认拒绝安全门禁与共享目录隔离。"
+}

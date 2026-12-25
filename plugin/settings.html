@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude · Cage Settings</title>
+<style>
+  /* Theme colors inherit exclusively from Cindy host tokens so Light, Dark, and custom
+     themes adapt seamlessly. Page background and color-scheme are left to the host. */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font: 13px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text-primary, #1a1a1a);
+  }
+  [hidden] { display: none !important; }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .title { font-size: 14px; font-weight: 600; }
+  .head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface-chip, rgba(128, 128, 128, 0.14));
+    color: var(--text-secondary, #5c5c58);
+  }
+  .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .badge[data-tone="success"] { color: var(--status-success, #2f7d4f); }
+  .badge[data-tone="error"] { color: var(--error-fg, #b42318); }
+  .badge[data-tone="warning"] { color: var(--warning-fg, #b54708); }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 999px;
+  }
+  button {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-default, rgba(128, 128, 128, 0.28));
+    background: transparent;
+    color: var(--text-primary, #1a1a1a);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--motion-fast, 120ms) var(--motion-ease-out, ease-out);
+  }
+  button:hover:not(:disabled) { background: var(--surface-chip, rgba(128, 128, 128, 0.14)); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--focus-ring, #4c8bf5);
+    outline-offset: 2px;
+  }
+  .section {
+    margin: 14px 0 0;
+    padding: 12px;
+    border: 1px solid var(--border-default, rgba(128, 128, 128, 0.25));
+    border-radius: 12px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 8px;
+  }
+  .section-title { font-size: 13px; font-weight: 600; margin: 0; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--surface-chip, rgba(128, 128, 128, 0.14));
+    color: var(--text-secondary, #5c5c58);
+  }
+  .pill[data-tone="success"] { color: var(--status-success, #2f7d4f); }
+  .pill[data-tone="error"] { color: var(--error-fg, #b42318); }
+  .pill[data-tone="warning"] { color: var(--warning-fg, #b54708); }
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 14px;
+    margin: 0;
+  }
+  .facts dt {
+    color: var(--text-secondary, #5c5c58);
+    line-height: 1.5;
+  }
+  .facts dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  input[type="text"], select {
+    flex: 1 1 200px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border-default, rgba(128, 128, 128, 0.28));
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-primary, #1a1a1a);
+    font: inherit;
+  }
+  option {
+    background: var(--surface-elevated, Canvas);
+    color: var(--text-primary, CanvasText);
+  }
+  .note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--text-secondary, #5c5c58);
+    overflow-wrap: anywhere;
+  }
+  .note[data-tone="error"] { color: var(--error-fg, #b42318); }
+  .note[data-tone="warning"] { color: var(--warning-fg, #b54708); }
+  .note[data-tone="success"] { color: var(--status-success, #2f7d4f); }
+  .detail {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--text-tertiary, #8a8a86);
+    overflow-wrap: anywhere;
+  }
+  details { margin-top: 8px; }
+  details summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary, #5c5c58);
+    width: max-content;
+    max-width: 100%;
+    border-radius: 4px;
+  }
+  .checks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface-chip, rgba(128, 128, 128, 0.1));
+    min-width: 0;
+  }
+  .check-item > span { min-width: 0; overflow-wrap: anywhere; }
+  .check-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--error-fg, #b42318);
+  }
+  .check-dot[data-passed="true"] { background: var(--status-success, #2f7d4f); }
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .list-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-chip, rgba(128, 128, 128, 0.1));
+    font-size: 12px;
+    min-width: 0;
+  }
+  .list-item > span { min-width: 0; overflow-wrap: anywhere; }
+  .muted { color: var(--text-secondary, #5c5c58); }
+  .quota-row { margin-top: 8px; }
+  .quota-row:first-child { margin-top: 0; }
+  .quota-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .quota-bar {
+    height: 5px;
+    margin: 5px 0 3px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--surface-chip, rgba(128, 128, 128, 0.2));
+  }
+  .quota-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--status-success, #2f7d4f);
+    transition: width 150ms ease-out;
+  }
+  .quota-fill[data-tone="warning"] { background: var(--warning-fg, #b54708); }
+  .quota-fill[data-tone="error"] { background: var(--error-fg, #b42318); }
+  .quota-sub {
+    font-size: 11px;
+    color: var(--text-tertiary, #8a8a86);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .foot {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--text-tertiary, #8a8a86);
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="head-left">
+      <div class="title">Claude · Cage</div>
+    </div>
+    <div class="head-right">
+      <span class="badge" id="badge" role="status" aria-live="polite"></span>
+      <button type="button" id="recheck" class="icon-btn" disabled aria-label="Recheck">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3a7 7 0 0 0 11.6-1"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="note" id="global-note" role="status" aria-live="polite" hidden></p>
+  <p class="detail" id="global-detail" hidden></p>
+
+  <!-- Executable & Path Override -->
+  <section class="section" aria-labelledby="sec-cli-title">
+    <div class="section-head">
+      <h2 class="section-title" id="sec-cli-title"></h2>
+      <span class="pill" id="cli-source-pill" hidden></span>
+    </div>
+    <dl class="facts">
+      <dt id="label-version"></dt><dd id="version">—</dd>
+      <dt id="label-path"></dt><dd id="path" class="mono">—</dd>
+      <dt><label id="label-custom-path" for="custom-path-input"></label></dt>
+      <dd>
+        <div class="row">
+          <input type="text" id="custom-path-input" class="mono" spellcheck="false" autocomplete="off">
+          <button type="button" id="custom-path-save"></button>
+          <button type="button" id="custom-path-reset" hidden></button>
+        </div>
+        <p class="note" id="custom-path-note" role="status" aria-live="polite" hidden></p>
+      </dd>
+    </dl>
+  </section>
+
+  <!-- VM & Fail-Closed Safety Gate -->
+  <section class="section" aria-labelledby="sec-safety-title">
+    <div class="section-head">
+      <h2 class="section-title" id="sec-safety-title"></h2>
+      <span class="pill" id="safety-pill"></span>
+    </div>
+    <dl class="facts">
+      <dt id="label-vm"></dt><dd id="vm-status">—</dd>
+      <dt id="label-gate"></dt><dd id="gate-status">—</dd>
+      <dt id="label-route"></dt><dd id="route-status">—</dd>
+      <dt id="label-exit-ip"></dt><dd id="exit-ip" class="mono">—</dd>
+    </dl>
+    <details id="checks-details" hidden>
+      <summary id="checks-summary"></summary>
+      <ul class="checks-grid" id="checks-list"></ul>
+    </details>
+  </section>
+
+  <!-- Shared Directories -->
+  <section class="section" aria-labelledby="sec-projects-title">
+    <div class="section-head">
+      <h2 class="section-title" id="sec-projects-title"></h2>
+      <span class="pill" id="projects-count">0</span>
+    </div>
+    <ul class="list" id="projects-list"></ul>
+    <p class="note" id="projects-empty" hidden></p>
+    <p class="detail" id="projects-policy"></p>
+  </section>
+
+  <!-- Accounts & Binding -->
+  <section class="section" aria-labelledby="sec-accounts-title">
+    <div class="section-head">
+      <h2 class="section-title" id="sec-accounts-title"></h2>
+      <span class="pill" id="accounts-count">0</span>
+    </div>
+    <div class="row">
+      <select id="account-select" aria-labelledby="sec-accounts-title"></select>
+      <button type="button" id="account-save"></button>
+    </div>
+    <p class="note" id="account-note" role="status" aria-live="polite" hidden></p>
+    <ul class="list" id="accounts-list" style="margin-top:8px"></ul>
+  </section>
+
+  <!-- Quota -->
+  <section class="section" aria-labelledby="sec-quota-title">
+    <div class="section-head">
+      <h2 class="section-title" id="sec-quota-title"></h2>
+      <button type="button" id="quota-refresh"></button>
+    </div>
+    <div id="quota-bars"></div>
+    <p class="note" id="quota-note" hidden></p>
+  </section>
+
+  <!-- Cindy Model Providers Entry -->
+  <section class="section" aria-labelledby="sec-providers-title">
+    <div class="section-head">
+      <h2 class="section-title" id="sec-providers-title"></h2>
+    </div>
+    <p class="note" id="providers-guide" style="margin-top:0"></p>
+    <div class="actions">
+      <button type="button" id="providers-open" hidden></button>
+    </div>
+    <p class="note" id="providers-open-note" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <p class="foot" id="foot"></p>
+
+  <script src="settings.js"></script>
+</body>
+</html>
